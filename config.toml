@@ -1,0 +1,14 @@
+model_provider = "Deepseek"
+model = "deepseek-v4-pro"
+model_reasoning_effort = "medium"
+disable_response_storage = true
+
+[model_providers]
+[model_providers.Deepseek]
+name = "Deepseek"
+wire_api = "responses"
+requires_openai_auth = true
+base_url = "http://127.0.0.1:3000"
+
+[windows]
+sandbox = "unelevated"

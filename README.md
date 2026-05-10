@@ -4,12 +4,23 @@
 
 ## 功能
 
-- **Responses API 翻译** — 将 `/v1/responses` 请求转换为 DeepSeek `/v1/chat/completions` 调用，并还原 Responses 格式的 SSE 流式响应
-- **Chat Completions 直通** — `/v1/chat/completions` 直接转发到 DeepSeek
-- **模型名映射** — 自动将主流模型名（GPT-5.5、GPT-5.4、Claude、Gemini 等）映射为 DeepSeek 模型
-- **SSE 流式输出** — 完整支持 `stream: true` 的实时事件流，含 `response.created` / `output_text.delta` / `response.completed` 等标准事件
-- **工具调用** — 支持 function calling 的请求转换与响应还原
-- **CORS 与健康检查** — 内置跨域支持和 `/health` 端点
+- **Responses API 翻译** - 将 `/v1/responses` 请求转换为 DeepSeek `/v1/chat/completions` 调用，并还原 Responses 格式的 SSE 流式响应
+- **Chat Completions 直通** - `/v1/chat/completions` 直接转发到 DeepSeek
+- **模型名映射** - 自动将主流模型名（GPT-5.5、GPT-5.4、Claude、Gemini 等）映射为 DeepSeek 模型
+- **SSE 流式输出** - 完整支持 `stream: true` 的实时事件流，含 `response.created` / `output_text.delta` / `response.completed` 等标准事件
+- **工具调用** - 支持 function calling 的请求转换与响应还原
+- **CORS 与健康检查** - 内置跨域支持和 `/health` 端点
+
+## 功能限制
+
+> **注意**：本代理目前仅支持**简单会话**和**简单工具调用**（function calling），**不支持 Codex 的完整功能**，包括但不限于：
+>
+> - 多轮复杂 Agent 编排
+> - 文件读写、代码执行等沙箱能力
+> - 子 Agent 派生与并行调度
+> - 自动化任务、技能（Skills）、插件（Plugins）等高级特性
+>
+> 当前版本定位为一个轻量的 API 格式转换层，适合用于基础对话和简易工具调用场景。
 
 ## 环境要求
 
@@ -27,6 +38,48 @@ DEEPSEEK_PORT=3000 node index.js
 ```
 
 服务启动后监听 `http://localhost:3000`（端口可通过 `DEEPSEEK_PORT` 环境变量修改）。
+
+## Codex 客户端配置
+
+仓库提供了示例配置文件，用于将 Codex 客户端连接到本代理。
+
+### 1. 修改 API Key
+
+编辑 `auth.json`，将 `sk-xxxxxxxx-your-deepseek-api-key` 替换为你自己的 DeepSeek API Key：
+
+```json
+{
+  "OPENAI_API_KEY": "sk-your-real-deepseek-api-key"
+}
+```
+
+### 2. 放置配置文件
+
+将 `config.toml` 和修改后的 `auth.json` 复制到 Codex 的配置目录：
+
+| 操作系统 | 目标路径 |
+|---|---|
+| Windows | `C:\Users\<用户名>\.codex\` |
+| macOS / Linux | `~/.codex/` |
+
+示例（Windows PowerShell）：
+
+```powershell
+Copy-Item config.toml "$env:USERPROFILE\.codex\"
+Copy-Item auth.json "$env:USERPROFILE\.codex\"
+```
+
+示例（macOS / Linux）：
+
+```bash
+cp config.toml ~/.codex/
+cp auth.json ~/.codex/
+```
+
+### 3. 启动代理后使用
+
+1. 先启动本代理服务：`node index.js`
+2. 再启动 Codex 客户端，它将通过 `http://127.0.0.1:3000` 访问 DeepSeek API
 
 ## 环境变量
 
@@ -62,27 +115,13 @@ DEEPSEEK_PORT=3000 node index.js
 ### Chat Completions（直通）
 
 ```bash
-curl http://localhost:3000/v1/chat/completions `
-  -H "Content-Type: application/json" `
-  -H "Authorization: Bearer sk-your-deepseek-key" `
-  -d '{
-    "model": "deepseek-chat",
-    "messages": [{"role": "user", "content": "Hello!"}],
-    "stream": false
-  }'
+curl http://localhost:3000/v1/chat/completions -H "Content-Type: application/json" -H "Authorization: Bearer sk-your-deepseek-key" -d '{"model": "deepseek-chat", "messages": [{"role": "user", "content": "Hello!"}], "stream": false}'
 ```
 
 ### Responses API（翻译模式）
 
 ```bash
-curl http://localhost:3000/v1/responses `
-  -H "Content-Type: application/json" `
-  -H "Authorization: Bearer sk-your-deepseek-key" `
-  -d '{
-    "model": "gpt-5.5",
-    "input": "用一句话介绍人工智能",
-    "stream": false
-  }'
+curl http://localhost:3000/v1/responses -H "Content-Type: application/json" -H "Authorization: Bearer sk-your-deepseek-key" -d '{"model": "gpt-5.5", "input": "用一句话介绍人工智能", "stream": false}'
 ```
 
 ## License
