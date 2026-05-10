@@ -34,7 +34,7 @@ git clone https://github.com/gengfire/ds_for_codex.git
 cd ds_for_codex
 
 # 启动服务
-DEEPSEEK_PORT=3000 node index.js
+node index.js
 ```
 
 服务启动后监听 `http://localhost:3000`（端口可通过 `DEEPSEEK_PORT` 环境变量修改）。
